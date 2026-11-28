@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Management System</title>
+
+    <script>
+        (function () {
+            var t = "light", v = "grid";
+
+            try {
+                t = localStorage.getItem("theme") ||
+                    (window.matchMedia("(prefers-color-scheme: dark)").matches
+                        ? "dark" : "light");
+
+                v = localStorage.getItem("view") || "grid";
+            } catch (e) {}
+
+            document.documentElement.setAttribute("data-theme", t);
+            document.documentElement.setAttribute("data-view", v);
+        })();
+
+        function toggleTheme() {
+            var next =
+                document.documentElement.getAttribute("data-theme") === "dark"
+                    ? "light" : "dark";
+
+            document.documentElement.setAttribute("data-theme", next);
+
+            try {
+                localStorage.setItem("theme", next);
+            } catch (e) {}
+        }
+
+        function setView(v) {
+            document.documentElement.setAttribute("data-view", v);
+
+            try {
+                localStorage.setItem("view", v);
+            } catch (e) {}
+        }
+
+        function filterStudents() {
+            var q = document.getElementById("search").value.toLowerCase();
+            var cards = document.querySelectorAll(".card");
+            var shown = 0;
+
+            cards.forEach(function (c) {
+                var match = c.getAttribute("data-search").indexOf(q) !== -1;
+
+                c.style.display = match ? "" : "none";
+
+                if (match) shown++;
+            });
+
+            document.getElementById("no-result").style.display =
+                shown === 0 && cards.length ? "block" : "none";
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg: #f4f5fb;
+            --surface: #ffffff;
+            --text: #1f2340;
+            --muted: #6b7090;
+            --primary: #6c5ce7;
+            --primary-hover: #5846d6;
+            --danger: #e5484d;
+            --danger-hover: #c93a3f;
+            --border: #e4e6f3;
+            --shadow: 0 8px 24px rgba(60, 60, 120, 0.10);
+            --ok-bg: #e3f8ec;
+            --ok-text: #137a41;
+            --bad-bg: #fde8e9;
+            --bad-text: #b3262b;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f1220;
+            --surface: #181c30;
+            --text: #eceefb;
+            --muted: #9aa0c3;
+            --primary: #8b7cff;
+            --primary-hover: #a094ff;
+            --danger: #ff6b70;
+            --danger-hover: #ff8a8e;
+            --border: #2a2f4a;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            --ok-bg: #11301f;
+            --ok-text: #5fe39a;
+            --bad-bg: #35161a;
+            --bad-text: #ff8d92;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: background 0.25s, color 0.25s;
+        }
+
+        /* Top bar */
+
+        .topbar {
+            background: linear-gradient(120deg, #6c5ce7, #a463f2);
+            color: #fff;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 16px rgba(108, 92, 231, 0.35);
+        }
+
+        .topbar .brand {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .theme-btn {
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .theme-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .wrap {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 28px 20px 50px;
+        }
+
+        /* Heading */
+
+        .head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .head h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .head p {
+            margin: 4px 0 0;
+            color: var(--muted);
+        }
+
+        /* Toolbar */
+
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .toolbar input {
+            flex: 1;
+            min-width: 200px;
+            padding: 11px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+            color: var(--text);
+            font-size: 15px;
+        }
+
+        .toolbar input:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+
+        .switch {
+            display: flex;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .switch button {
+            background: var(--surface);
+            color: var(--muted);
+            border: none;
+            padding: 10px 16px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .switch button:hover {
+            color: var(--primary);
+        }
+
+        [data-view="grid"] .switch .b-grid,
+        [data-view="list"] .switch .b-list {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* Buttons */
+
+        .btn {
+            display: inline-block;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            color: #fff;
+            background: var(--primary);
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-hover);
+        }
+
+        .btn-update {
+            background: #159b69;
+        }
+
+        .btn-update:hover {
+            background: #107b53;
+        }
+
+        /* Badges */
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .badge.ok {
+            background: var(--ok-bg);
+            color: var(--ok-text);
+        }
+
+        .badge.bad {
+            background: var(--bad-bg);
+            color: var(--bad-text);
+        }
+
+        /* Student Grid */
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 22px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .photo {
+            height: 190px;
+            background: var(--border);
+            position: relative;
+        }
+
+        .photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .avatar {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            font-size: 64px;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg, #6c5ce7, #a463f2);
+        }
+
+        .body {
+            padding: 16px;
+        }
+
+        .body h2 {
+            margin: 0 0 4px;
+            font-size: 20px;
+        }
+
+        .course {
+            color: var(--primary);
+            font-weight: 600;
+            margin: 0 0 10px;
+        }
+
+        .meta {
+            color: var(--muted);
+            font-size: 14px;
+            margin: 3px 0;
+        }
+
+        .marks {
+            margin: 12px 0;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        .actions form {
+            margin: 0;
+        }
+
+        /* List View */
+
+        [data-view="list"] .grid {
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        [data-view="list"] .card {
+            display: flex;
+            align-items: stretch;
+        }
+
+        [data-view="list"] .card:hover {
+            transform: translateX(4px);
+        }
+
+        [data-view="list"] .photo {
+            width: 150px;
+            height: auto;
+            min-height: 150px;
+            flex-shrink: 0;
+        }
+
+        [data-view="list"] .avatar {
+            font-size: 48px;
+        }
+
+        [data-view="list"] .body {
+            flex: 1;
+        }
+
+        @media (max-width: 560px) {
+            [data-view="list"] .card {
+                flex-direction: column;
+            }
+
+            [data-view="list"] .photo {
+                width: 100%;
+                height: 170px;
+            }
+
+            .actions {
+                gap: 7px;
+            }
+        }
+
+        /* Empty State */
+
+        .empty,
+        #no-result {
+            text-align: center;
+            padding: 50px 20px;
+            background: var(--surface);
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            color: var(--muted);
+        }
+
+        #no-result {
+            display: none;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOP BAR -->
+
+    <header class="topbar">
+
+        <span class="brand">
+            🎓 Student Management
+        </span>
+
+        <button class="theme-btn" onclick="toggleTheme()">
+            🌓 Dark / Light
+        </button>
+
+    </header>
+
+
+    <main class="wrap">
+
+        <!-- HEADING -->
+
+        <div class="head">
+
+            <div>
+
+                <h1>All Students</h1>
+
+                <p>
+                    {{ stds|length }}
+                    student{{ "" if stds|length == 1 else "s" }}
+                    in total
+                </p>
+
+            </div>
+
+            <a class="btn" href="/students/add">
+                + Add Student
+            </a>
+
+        </div>
+
+
+        {% if stds %}
+
+        <!-- SEARCH AND VIEW OPTIONS -->
+
+        <div class="toolbar">
+
+            <input
+                id="search"
+                type="text"
+                placeholder="🔍 Search by name or course..."
+                oninput="filterStudents()"
+            >
+
+            <div class="switch">
+
+                <button class="b-grid" onclick="setView('grid')">
+                    ▦ Grid
+                </button>
+
+                <button class="b-list" onclick="setView('list')">
+                    ☰ List
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- STUDENT CARDS -->
+
+        <div class="grid">
+
+            {% for std in stds %}
+
+            <div
+                class="card"
+                data-search="{{ (std[1] ~ ' ' ~ std[5])|lower }}"
+            >
+
+                <!-- STUDENT IMAGE -->
+
+                <div class="photo">
+
+                    {% if std[6] %}
+
+                    <img
+                        src="{{ std[6] }}"
+                        alt="Student Image"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    >
+
+                    {% endif %}
+
+                    <div
+                        class="avatar"
+                        {% if not std[6] %}style="display:flex"{% endif %}
+                    >
+                        {{ std[1][:1]|upper }}
+                    </div>
+
+                </div>
+
+
+                <!-- STUDENT DETAILS -->
+
+                <div class="body">
+
+                    <h2>{{ std[1] }}</h2>
+
+                    <p class="course">
+                        {{ std[5] }}
+                    </p>
+
+                    <p class="meta">
+                        Age: {{ std[2] }}
+                        &nbsp;•&nbsp;
+                        <span class="gender {{ std[3]|lower }}">
+                            {{ std[3] }}
+                        </span>
+                    </p>
+
+                    <p class="meta">
+                        Marks: {{ std[4] }}
+                    </p>
+
+
+                    <!-- STUDENT STATUS -->
+
+                    {% if std[7] == 1 %}
+
+                        <span class="badge ok">
+                            Present
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge bad">
+                            Absent
+                        </span>
+
+                    {% endif %}
+
+
+                    <!-- ACTION BUTTONS -->
+
+                    <div class="actions">
+
+                        <!-- VIEW BUTTON -->
+
+                        <a
+                            class="btn"
+                            href="/students/{{ std[0] }}"
+                        >
+                            View Details
+                        </a>
+
+
+                        <!-- UPDATE BUTTON -->
+
+                        <a
+                            class="btn btn-update"
+                            href="/students/edit/{{ std[0] }}"
+                        >
+                            Update
+                        </a>
+
+
+                        <!-- DELETE BUTTON -->
+
+                        <form
+                            action="/std/delete/{{ std[0] }}"
+                            method="POST"
+                            onsubmit="return confirm('Delete this student?');"
+                        >
+
+                            <button
+                                type="submit"
+                                class="btn btn-danger"
+                            >
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- NO SEARCH RESULT -->
+
+        <div id="no-result">
+
+            <h2>No match found</h2>
+
+            <p>
+                Try a different name or course.
+            </p>
+
+        </div>
+
+
+        {% else %}
+
+        <!-- NO STUDENTS -->
+
+        <div class="empty">
+
+            <h2>No students yet</h2>
+
+            <p>
+                Click "+ Add Student" to create the first one.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </main>
+
+</body>
+</html>

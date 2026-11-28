@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Student</title>
+
+    <script>
+        (function () {
+            var t = "light";
+            try {
+                t = localStorage.getItem("theme") ||
+                    (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+            } catch (e) {}
+            document.documentElement.setAttribute("data-theme", t);
+        })();
+
+        function toggleTheme() {
+            var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", next);
+            try { localStorage.setItem("theme", next); } catch (e) {}
+        }
+
+        function previewImage() {
+            var url = document.getElementById("image").value.trim();
+            var img = document.getElementById("preview-img");
+            var box = document.getElementById("preview-box");
+            if (!url) {
+                img.style.display = "none";
+                box.textContent = "Image preview";
+                box.style.display = "flex";
+                return;
+            }
+            img.src = url;
+        }
+
+        function previewLoaded() {
+            document.getElementById("preview-img").style.display = "block";
+            document.getElementById("preview-box").style.display = "none";
+        }
+
+        function previewFailed() {
+            var box = document.getElementById("preview-box");
+            document.getElementById("preview-img").style.display = "none";
+            box.textContent = "Could not load this image";
+            box.style.display = "flex";
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg: #f4f5fb;
+            --surface: #ffffff;
+            --text: #1f2340;
+            --muted: #6b7090;
+            --primary: #6c5ce7;
+            --primary-hover: #5846d6;
+            --border: #e4e6f3;
+            --shadow: 0 8px 24px rgba(60, 60, 120, 0.10);
+        }
+        [data-theme="dark"] {
+            --bg: #0f1220;
+            --surface: #181c30;
+            --text: #eceefb;
+            --muted: #9aa0c3;
+            --primary: #8b7cff;
+            --primary-hover: #a094ff;
+            --border: #2a2f4a;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: background 0.25s, color 0.25s;
+        }
+
+        /* ---------- top bar ---------- */
+        .topbar {
+            background: linear-gradient(120deg, #6c5ce7, #a463f2);
+            color: #fff;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 16px rgba(108, 92, 231, 0.35);
+        }
+        .topbar a.brand {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        .theme-btn {
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .theme-btn:hover { background: rgba(255, 255, 255, 0.3); }
+
+        .wrap { max-width: 640px; margin: 0 auto; padding: 28px 20px 50px; }
+
+        /* ---------- form card ---------- */
+        .form-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+        }
+        .form-card h1 { margin: 0 0 4px; text-align: center; font-size: 26px; }
+        .sub { text-align: center; color: var(--muted); margin: 0 0 18px; }
+
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+
+        label {
+            display: block;
+            margin: 14px 0 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--muted);
+        }
+        input, select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 15px;
+        }
+        input:focus, select:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+
+        /* ---------- image preview ---------- */
+        .preview {
+            margin-top: 12px;
+            height: 170px;
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--bg);
+        }
+        .preview img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        #preview-box {
+            height: 100%;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            display: flex;
+            font-size: 14px;
+        }
+
+        /* ---------- buttons ---------- */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            color: #fff;
+            background: var(--primary);
+            transition: background 0.2s, transform 0.1s;
+        }
+        .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .submit { margin-top: 24px; }
+        .btn-ghost {
+            margin-top: 12px;
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+        .btn-ghost:hover { background: var(--border); }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">🎓 Student Management</a>
+        <button class="theme-btn" onclick="toggleTheme()">🌓 Dark / Light</button>
+    </header>
+
+    <main class="wrap">
+        <div class="form-card">
+            <h1>Add New Student</h1>
+            <p class="sub">Fill in the details below</p>
+
+            <form action="/students/add" method="POST">
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" placeholder="Enter name" required>
+
+                <div class="row">
+                    <div>
+                        <label for="age">Age</label>
+                        <input type="number" id="age" name="age" min="1" max="100" placeholder="Age" required>
+                    </div>
+                    <div>
+                        <label for="gender">Gender</label>
+                        <select id="gender" name="gender" required>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div>
+                        <label for="marks">Marks</label>
+                        <input type="number" id="marks" name="marks" min="0" max="100" placeholder="0 - 100" required>
+                    </div>
+                    <div>
+                        <label for="course">Course</label>
+                        <input type="text" id="course" name="course" placeholder="Course" required>
+                    </div>
+                </div>
+
+                <label for="image">Image URL</label>
+                <input type="text" id="image" name="image" placeholder="https://..." oninput="previewImage()">
+
+                <div class="preview">
+                    <img id="preview-img" alt="Preview" onload="previewLoaded()" onerror="previewFailed()">
+                    <div id="preview-box">Image preview</div>
+                </div>
+
+                <label for="status">Attendance</label>
+                <select id="status" name="status">
+                    <option value="1">Present</option>
+                    <option value="0">Absent</option>
+                </select>
+
+                <button type="submit" class="btn submit">+ Add Student</button>
+            </form>
+
+            <a href="/" class="btn btn-ghost">&larr; Back to Home</a>
+        </div>
+    </main>
+</body>
+</html>

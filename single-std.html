@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ std[1] }} - Details</title>
+
+    <script>
+        (function () {
+            var t = "light";
+            try {
+                t = localStorage.getItem("theme") ||
+                    (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+            } catch (e) {}
+            document.documentElement.setAttribute("data-theme", t);
+        })();
+
+        function toggleTheme() {
+            var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            document.documentElement.setAttribute("data-theme", next);
+            try { localStorage.setItem("theme", next); } catch (e) {}
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg: #f4f5fb;
+            --surface: #ffffff;
+            --text: #1f2340;
+            --muted: #6b7090;
+            --primary: #6c5ce7;
+            --primary-hover: #5846d6;
+            --danger: #e5484d;
+            --danger-hover: #c93a3f;
+            --border: #e4e6f3;
+            --shadow: 0 8px 24px rgba(60, 60, 120, 0.10);
+            --ok-bg: #e3f8ec;  --ok-text: #137a41;
+            --bad-bg: #fde8e9; --bad-text: #b3262b;
+        }
+        [data-theme="dark"] {
+            --bg: #0f1220;
+            --surface: #181c30;
+            --text: #eceefb;
+            --muted: #9aa0c3;
+            --primary: #8b7cff;
+            --primary-hover: #a094ff;
+            --danger: #ff6b70;
+            --danger-hover: #ff8a8e;
+            --border: #2a2f4a;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            --ok-bg: #11301f;  --ok-text: #5fe39a;
+            --bad-bg: #35161a; --bad-text: #ff8d92;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: background 0.25s, color 0.25s;
+        }
+
+        /* ---------- top bar ---------- */
+        .topbar {
+            background: linear-gradient(120deg, #6c5ce7, #a463f2);
+            color: #fff;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 16px rgba(108, 92, 231, 0.35);
+        }
+        .topbar a.brand {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 700;
+        }
+        .theme-btn {
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .theme-btn:hover { background: rgba(255, 255, 255, 0.3); }
+
+        .wrap { max-width: 720px; margin: 0 auto; padding: 28px 20px 50px; }
+
+        /* ---------- profile card ---------- */
+        .profile {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        .cover { height: 320px; background: var(--border); }
+        .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .avatar {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            font-size: 96px;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg, #6c5ce7, #a463f2);
+        }
+        .avatar.show { display: flex; }
+
+        .info { padding: 26px; }
+        .info h1 { margin: 0 0 4px; font-size: 32px; }
+        .course { color: var(--primary); font-weight: 700; font-size: 18px; margin: 0 0 20px; }
+
+        /* ---------- facts ---------- */
+        .facts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .fact {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 12px;
+            text-align: center;
+        }
+        .fact small {
+            display: block;
+            color: var(--muted);
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        .fact strong { font-size: 22px; }
+
+        /* ---------- badges ---------- */
+        .badge, .gender {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .badge.ok  { background: var(--ok-bg);  color: var(--ok-text); }
+        .badge.bad { background: var(--bad-bg); color: var(--bad-text); }
+
+        .gender.female { background: #fde4f1; color: #c2185b; }
+        .gender.male   { background: #e1ecff; color: #1d5fd1; }
+        .gender.other  { background: #efe7ff; color: #6c3fc7; }
+        [data-theme="dark"] .gender.female { background: #3a1a2c; color: #ff8fc4; }
+        [data-theme="dark"] .gender.male   { background: #14243f; color: #7db2ff; }
+        [data-theme="dark"] .gender.other  { background: #2a1f4a; color: #b9a4ff; }
+
+        /* ---------- buttons ---------- */
+        .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+        .actions form { margin: 0; }
+        .btn {
+            display: inline-block;
+            padding: 11px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            color: #fff;
+            background: var(--primary);
+            transition: background 0.2s, transform 0.1s;
+        }
+        .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn-danger { background: var(--danger); }
+        .btn-danger:hover { background: var(--danger-hover); }
+        .btn-ghost {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+        .btn-ghost:hover { background: var(--border); }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">🎓 Student Management</a>
+        <button class="theme-btn" onclick="toggleTheme()">🌓 Dark / Light</button>
+    </header>
+
+    <main class="wrap">
+        <div class="profile">
+            <div class="cover">
+                {% if std[6] %}
+                <img src="{{ std[6] }}" alt="Student Image"
+                     onerror="this.style.display='none'; this.nextElementSibling.classList.add('show');">
+                {% endif %}
+                <div class="avatar{% if not std[6] %} show{% endif %}">{{ std[1][:1]|upper }}</div>
+            </div>
+
+            <div class="info">
+                <h1>{{ std[1] }}</h1>
+                <p class="course">{{ std[5] }}</p>
+
+                <div class="facts">
+                    <div class="fact">
+                        <small>Age</small>
+                        <strong>{{ std[2] }}</strong>
+                    </div>
+                    <div class="fact">
+                        <small>Gender</small>
+                        <span class="gender {{ std[3]|lower }}">{{ std[3] }}</span>
+                    </div>
+                    <div class="fact">
+                        <small>Marks</small>
+                        <strong>{{ std[4] }}</strong>
+                    </div>
+                    <div class="fact">
+                        <small>Attendance</small>
+                        {% if std[7] == 1 %}
+                            <span class="badge ok">Present</span>
+                        {% else %}
+                            <span class="badge bad">Absent</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <a class="btn btn-ghost" href="/">&larr; Back to Home</a>
+
+                    <form action="/std/delete/{{ std[0] }}" method="POST"
+                          onsubmit="return confirm('Delete this student?');">
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
